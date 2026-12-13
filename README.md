@@ -4,6 +4,12 @@
 macOS on the Razer Blade 15 Advanced (2019) RZ09-0301x thanks to [Acidanthera's OpenCore bootloader](https://github.com/acidanthera/OpenCorePkg).
 
 > [!WARNING]
+> ### Updating your EFI to my latest EFI folder on macOS Sequoia or Tahoe
+> 
+> If you installed `macOS Sequoia or Tahoe` with an earlier version of my EFI folder which required root patching with the `OCLP-Mod` utility and wish to update your EFI to my latest EFI which eliminates the need for root patching, you <ins>**MUST**</ins> roll back the root patches before booting with the new EFI folder. Failing to do so will very likely result in a kernel panic on boot and thus an unbootable system! Please make sure you have a bootable USB stick with a backup of your working EFI folder on hand before proceeding with the update!
+>
+> To roll back the root patches, open the `OCLP-Mod` app, click on the upper right option (the same button used to apply the root patches) and wait for the process to complete. Now you may reboot your Razer Blade with the latest and greatest EFI folder downloaded from this repository. Once everything is confirmed working, you can uninstall the `OCLP-Mod` app with the [official uninstaller](https://github.com/laobamac/OCLP-Mod/releases/download/3.1.9/OCLP-Mod-Uninstaller.pkg).
+>
 > ### Installing or upgrading to macOS Tahoe
 > 
 > When  <ins>**upgrading**</ins> your existing installation to macOS Tahoe, you <ins>**MUST**</ins> log out of your `Apple Account` (iCloud) before proceeding with the upgrade. Furthermore make sure you <ins>**DESELECT**</ins> the option to enable `FileVault` disk encryption in the installer and do not sign into your `Apple Account` (iCloud) until the installer is done and you reach the desktop. Failing to do so will eventually encrypt your disk and prevent you from unlocking your disk with your password on restart.
@@ -15,17 +21,18 @@ macOS on the Razer Blade 15 Advanced (2019) RZ09-0301x thanks to [Acidanthera's 
 > If you wish to enable `FileVault` disk encryption in macOS Tahoe, [carefully read the section below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#fixing-filevault-when-upgrading-to-macos-tahoe).
 
 ## Latest News
+* (20251213) Disabled `igfxfw` and enabled `rps-control` in the graphics DeviceProperties to fix screen tearing issues
+* (20261213) Use [ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm) to replace all [AirportItlwm](https://github.com/OpenIntelWireless) kexts for Tahoe, Sequoia, Sonoma and Ventura. No need for root patches on Tahoe and Sequoia any more!
+* (20261213) Use [IntelBTUnified](https://github.com/laguillo/IntelBTUnified) to replace all Bluetooth related kexts
+* (20261213) Added the [SimpleHDA.kext](https://github.com/laobamac/SimpleHDA) which fixes audio without the need for root patches on macOS Tahoe
 * (20260127) Added instructions to enable Wifi in the macOS Sequoia and Tahoe installer ([see section below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#enabling-the-intel-wireless-card-in-the-macos-sequoia-and-tahoe-installer)).
 * (20260114) Added the `apfs_aligned.efi` driver to fix `FileVault` when upgrading to macOS Tahoe ([see section below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#fixing-filevault-when-upgrading-to-macos-tahoe)).
-* (20260114) Added resources and instructions to enable `AirportItlwm.kext` on macOS Sequoia and Tahoe ([see section below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main?tab=readme-ov-file#enabling-the-intel-wireless-card-in-macos-sequoia-and-tahoe)).
-* (20260114) Fixing audio in macOS Tahoe ([see section below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#fixing-audio-on-macos-tahoe)).
-* (20260114) With the stuff merged today, macOS Tahoe 26.2 now installs and runs quite nicely.
 
 ## Software Specifications
 | Software         | Version                            |
 | ---------------- | ---------------------------------- |
-| Target OS        | Apple macOS 13 Ventura, 14 Sonoma and 15 Sequoia |
-| OpenCore         | [MOD-OC v1.0.7](https://github.com/wjz304/OpenCore_NO_ACPI_Build/releases/download/1.0.7_ffbd7f5/OpenCore-Mod-1.0.7-RELEASE.zip) |
+| Target OS        | Apple macOS 26 Tahoe, 15 Sequoia, 14 Sonoma and 13 Ventura |
+| OpenCore         | [MOD-OC v1.0.9](https://github.com/wjz304/OpenCore_NO_ACPI_Build/releases/download/1.0.9_3ae03d9/OpenCore-Mod-1.0.9-RELEASE.zip) |
 | SMBIOS           | MacBookPro16,1 |
 | UEFI Firmware    | [Modified firmware v1.05](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main/UEFI%20Firmware) |
 | SSD format       | APFS file system, GPT partition table |
@@ -35,6 +42,9 @@ The Razer Blade 15 Advanced (2019) RZ09-0301x is a perfect Hackintosh laptop. It
 
 > [!IMPORTANT]
 > For macOS to be able to boot on the Razer Blade, the `Secure Boot` option _**must be disabled**_ in the UEFI BIOS.
+
+> [!IMPORTANT]
+> Samsung PM981 and PM991 SSDs are known to cause various kernel panics, as well as boot and hibernation issues. If you run into such problems, consider replacing the Samsung drive with an SSD from another brand. I've had no issues with the Western Digital Black SN850X drives, for instance.
 
 ## Disclaimer
 This repository is neither a howto nor an installation manual. Using these files requires at least basic knowledge of [Acidanthera's OpenCore bootloader](https://github.com/acidanthera/OpenCorePkg), ACPI, UEFI and the art of hackintoshing in general. I recommend reading the excellent [Dortania's OpenCore Install Guide](https://dortania.github.io/OpenCore-Install-Guide), as well as all its linked resources.
@@ -48,16 +58,11 @@ Furthermore, this EFI will only work with the modified firmware found in the [UE
 
 Please be aware that all `PlatformInfo` and `SMBIOS` information was removed from the OpenCore `config.plist` files. Users will therefore need to generate their own `PlatformInfo` with [CorpNewt's GenSMBIOS tool](https://github.com/corpnewt/GenSMBIOS) before attempting to boot a Razer Blade 15 Advanced (2019) RZ09-0301x with this repository's EFI folder.
 
-`AirportItlwm-Ventura.kext`, `AirportItlwm-Sonoma140.kext`, `AirportItlwm-Sonoma144.kext` and `AirportItlwm-Sequoia-Tahoe.kext` from the [OpenIntelWireless repo](https://github.com/OpenIntelWireless/itlwm) are drivers required to enable the Wifi chip. This EFI will dynamically load the appropriate kext for macOS Ventura, Sonoma, Sequoia or Tahoe depending on the running kernel. No need to manually replace the kext file when updating your version of macOS. 
-
-In macOS Sequoia and Tahoe, you'll need to apply root patches with [Laobamac's OCLP-Mod Patcher](https://github.com/laobamac/OCLP-Mod/releases) once the OS is up and running in order to enable the Intel Wifi chip. [Head over to the instructions.](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#enabling-the-intel-wireless-card-in-macos-sequoia-and-tahoe).
+`ForbiddenItlwm-Ventura.kext`, `ForbiddenItlwm-Sonoma.kext`, `ForbiddenItlwm-Sequoia.kext` and `ForbiddenItlwm-Tahoe.kext` from the [retropineaple repo](https://github.com/retropineaple/ForbiddenItlwm) are drivers required to enable the Wifi chip. This EFI will dynamically load the appropriate kext for macOS Ventura, Sonoma, Sequoia or Tahoe depending on the running kernel. No need to manually replace the kext file when updating your version of macOS. 
 
 the `Itlwm.kext` driver and its companion app [HeliPort](https://github.com/OpenIntelWireless/HeliPort/releases) are included but disabled in this EFI for those who prefer to connect to their Wifi network this way. You'll find the latest stable `HeliPort.dmg` in the [Tools folder](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/blob/main/Tools/HeliPort.dmg) of this repo.
 
 The macOS installer USB sticks created on Linux or Windows are __online__ installers which require a working Internet connection. To install macOS Sequoia or Tahoe with an online installer, you'll need to disable the `AirportItlwm.kext` Intel Wifi driver and use the `itlwm.kext` Intel Wifi driver instead. To do so, [follow the instructions here](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#enabling-the-intel-wireless-card-in-the-macos-sequoia-and-tahoe-installer). You could also use an USB to Ethernet adapter to connect to your router with a good old Ethernet cable.
-
-This EFI folder also contains all the kexts needed to enable various Broadcom-based M.2 wireless cards. If you replaced the Intel wireless card with a Broadcom-based card such as the Dell DW1560, Dell DW1830, Dell DW1820A, Lenovo Lite-On WCBN802B, AzureWave AW-CB162NF, Lite-On WCBN808B or Lenovo Foxconn T77H649, simply disable all the Intel wireless and Bluetooth kexts and enable the Broadcom kexts instead. To do so, simply follow [my instructions below](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#replacing-the-intel-wireless-and-bluetooth-m2-card-with-a-broadcom-based-card).
-There is currently no way to enable Broadcom wireless cards in the installer for macOS Sonoma, Sequoia and Tahoe. To install macOS Sonoma, Sequoia and Tahoe with an online macOS installer USB stick, you'll need to connect to the Internet with an USB to Ethernet adapter connected to your Internet router with a good old Ethernet cable.
 
 This repository uses the unofficial [OpenCore_NO_ACPI_Build fork of OpenCore by btwise](https://gitee.com/btwise/OpenCore_NO_ACPI), wich is not endorsed by Acidanthera (the dev team behind OpenCore). The main (and only) difference between this fork and the official OpenCore version is that it allows to prevent ACPI injection (e.g. patches, tables, boot parameters) into other OSes besides macOS.
 
@@ -95,8 +100,8 @@ Windows and Linux should be detected automagically by the OpenCore boot loader e
 - [x] Sleep/hibernate and wake (`SSDT-PTSWAK.aml`, `SSDT-DDGPU.aml`, `SSDT-RTEC.aml`, `HibernationFixup.kext`)
 - [x] USB-C port with hotplug (`SSDT-EC-USBX-LAPTOP.aml`, `USBMap.kext`)
 - [x] USB 3.0 ports with hotplug (`SSDT-EC-USBX-LAPTOP.aml`, `USBMap.kext`)
-- [x] WLAN (`AirportItlwm.kext`)
-- [x] Bluetooth (`IntelBluetoothFirmware.kext`, `IntelBTPatcher.kext`, `BlueToolFixup.kext`)
+- [x] WLAN (`ForbiddenItlwm-Ventura.kext`, `ForbiddenItlwm-Sonoma.kext`, `ForbiddenItlwm-Sequoia.kext`, `ForbiddenItlwm-Tahoe.kext`)
+- [x] Bluetooth (`IntelBTUnified.kext`)
 - [x] Camera
 - [x] Internal speakers, microphone and Combojack (`AppleALC.kext`, `alcid=3`, `SSDT-ALC298.aml`, `SSDT-ALC298a.aml`)
 - [x] Keyboard with working brightness, volume and mute keys (internal USB header)
@@ -177,95 +182,17 @@ If you prefer modifying your own firmware, you may find very thorough instructio
 	
 ## Enabling native HiDPI display settings in macOS
 To enable native HiDPI settings in the Display Preferences of macOS, download and run [the one-key-hidpi script](https://github.com/xzhih/one-key-hidpi) and select the option `(1) 1920x1080 Display`.
+
+You may also download and install [BetterDisplay](https://github.com/waydabber/BetterDisplay) to change and manage the display resolutions on the Razer Blade.
 </details>
 
 <details>
-  <summary>Replacing the Intel wireless and Bluetooth M.2 card with a Broadcom-based card</summary>
-	
-## Replacing the Intel wireless and Bluetooth M.2 card with a Broadcom-based card
-Disable the following kexts in the `config.plist` file:
-```
-itlwm.kext
-AirportItlwm-Sequoia-Sonoma.kext
-AirportItlwm-Sonoma144.kext
-AirportItlwm-Sonoma140.kext
-AirportItlwm-Ventura.kext
-IntelBluetoothFirmware.kext
-IntelBluetoothFirmware-Sequoia-Tahoe.kext
-IntelBTPatcher.kext
-IntelBTPatcher-Sequoia-Tahoe.kext
-```
-Enable the following kexts in the `config.plist` file:
+  <summary>Fixing broken Bluetooth on Wake from Sleep and Hibernation</summary>
+  
+## Fixing broken Bluetooth on Wake from Sleep and Hibernation
+After the device wakes up from Sleep or Hibernation, Bluetooth may be broken / unable to connect.
 
-```
-AirportBrcmFixup.kext
-AirportBrcmFixup.kext/Contents/PlugIns/AirPortBrcmNIC_Injector.kext
-BrcmFirmwareData.kext
-BrcmPatchRAM3.kext
-```
-
-For the Broadcom wireless card to work in macOS Sonoma and Sequoia, you'll also need to download and install the latest version of the [OpenCore Legacy Patcher](https://github.com/dortania/OpenCore-Legacy-Patcher/releases). Then launch the patcher and run the `Post-install Root Patch` for modern wireless and reboot when instructed to do so. Your Broadcom wireless card should work now! 
-
-On macOS Tahoe, use the latest version of [Laobamac's OCLP-Mod Patcher](https://github.com/laobamac/OCLP-Mod/releases), which is a fork of the OpenCore Legacy Patcher which works on macOS Tahoe. Refer to the below screenshots and instructions for Intel Wireless Cards to apply the root patches on macOS Tahoe.
-
-> [!IMPORTANT]
-> This last step needs to be repeated after every macOS update!
-</details>
-
-<details>
-  <summary>Enabling the Intel Wireless Card in macOS Sequoia and Tahoe</summary>
-	
-## Enabling the Intel Wireless Card in macOS Sequoia and Tahoe
-
-### Using the AirportItlwm.kext driver and root patching
-It is now possible to have Intel WiFi with native Airport features on macOS Sequoia and Tahoe by enabling the `AirportItlwm.kext` driver for macOS Ventura provided by [the OpenIntelWireless project](https://openintelwireless.github.io/). 
-
-`AirportItlwm.kext` uses Apple's IO80211Family. It provides certain Airport features but lacks stability compared with `itlwm.kext` due to the ambiguity of reverse engineering.
-
-To enable the `AirportItlwm.kext` driver, download and install the latest release of [Laobamac's OCLP-Mod Patcher](https://github.com/laobamac/OCLP-Mod/releases).
-
-Launch the OCLP-Mod Patcher, this may take a few seconds. As of January 2026, the tool is only available in Chinese.
-
-Now click on the upper right button to select the Root Patching option:
-<img width="712" height="443" alt="Screenshot 2026-01-10 at 00 43 16" src="https://github.com/user-attachments/assets/3af5464a-836b-4f71-a0fc-8ac8bd4af304" />
-
-Then click on the highlighted button or press Enter to start the patching process:
-<img width="712" height="443" alt="Screenshot 2026-01-10 at 00 46 51" src="https://github.com/user-attachments/assets/843687df-655f-47ea-bfc8-5b3f06681756" />
-
-Once the patching is done, click on the highlighted button or press Enter to close the tool and restart your computer. Your Intel wireless card should be working now.
-
-> [!IMPORTANT]
-> You'll need to repeat the above steps after every macOS update!
-
-### Using the Itlwm.kext driver
-`itlwm.kext` uses Apple's IOEthernet rather than IO80211. It is purely based on open-source resources, provides a stabler and faster performance, and the ability to unload on Kernels that use prelined kernel.
-
-To enable Intel WiFi with the `itlwm.kext` driver, open the `Kernel -> Add` tab in your `config.plist` file.
-
-Enable the following kext:
-```
-itlwm.kext
-```
-
-Then disable the following kexts:
-
-```
-IOSkywalkFamily.kext
-IO80211FamilyLegacy.kext
-IO80211FamilyLegacy.kext/Contents/PlugIns/AirPortBrcmNIC.kext
-AMFIPass.kext
-AirportItlwm-Sequoia-Tahoe.kext
-```
-
-Now head over to the `Kernel -> Block` tab and disable the `com.apple.iokit.IOSkywalkFamily` item.
-
-Then head over to the `NVRAM` tab, select the `7C436110-AB2A-4BBB-A880-FE41995C9F82` UUID and remove the `-amfipassbeta` argument from the `boot-args` key.
-
-Save and close the `config.plist` file and reboot your computer.
-
-Download and install the latest `HeliPort` Intel WiFi client for `itlwm` from [the OpenIntelWireless project](https://openintelwireless.github.io/HeliPort/#download).
-
-Add the `HeliPort` client to your login items and hide the macOS WiFi icon from the Menu Bar.
+A very simple fix for this issue is to [download and install Bluesnooze](https://github.com/mre/bluesnooze). Launch the app, enable `Launch at login` and you're done!
 </details>
 
 <details>
@@ -279,11 +206,8 @@ Open the `Kernel -> Add` tab in your `config.plist` file.
 Disable the following kexts:
 
 ```
-IOSkywalkFamily.kext
-IO80211FamilyLegacy.kext
-IO80211FamilyLegacy.kext/Contents/PlugIns/AirPortBrcmNIC.kext
-AMFIPass.kext
-AirportItlwm-Sequoia-Tahoe.kext
+ForbiddenItlwm-Tahoe.kext
+ForbiddenItlwm-Sequoia.kext
 ```
 
 Then enable the following kext:
@@ -303,25 +227,7 @@ Then open the `info.plist` file inside the `itlwm.kext` and add the name and pas
 
 <img width="930" height="771" alt="Image" src="https://github.com/user-attachments/assets/094a62e7-bb90-4d8b-a92e-57f7c4a4f682" />
 
-Once macOS Sequoia or Tahoe is up and running, you may switch back to the `AirportItlwm.kext` driver by reverting the changes you made above, then [follow my instructions](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#enabling-the-intel-wireless-card-in-macos-sequoia-and-tahoe) to apply the root patches which enable the Intel Wifi chip.
-</details>
-
-<details>
-  <summary>Fixing audio on macOS Tahoe</summary>
-	
-## Fixing audio on macOS Tahoe
-
-### By root patching
-As Apple removed the `AppleHDA.kext` from macOS Tahoe, [Acidanthera's AppleALC.kext](https://github.com/acidanthera/AppleALC) won't work on macOS Tahoe out of the box and audio is broken. To fix this, simply run [Laobamac's OCLP-Mod Patcher](https://github.com/laobamac/OCLP-Mod/releases) a second time once you have [fixed the Intel wireless card](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/tree/main#enabling-the-intel-wireless-card-in-macos-sequoia-and-tahoe) and Internet is working again. The reason for this is that the OCLP-Mod Patcher needs to download the Kernel Development Kit from Apple's servers in order to reinstall the `AppleHDA.kext` on your macOS Tahoe partition and to do so, it needs a working Internet connection. 
-
-### By installing the VoodooHDA audio driver
-Another way to get back the internal speakers and microphone on macOS Tahoe is to install [SergeySlice's VoodooHDA audio driver](https://github.com/CloverHackyColor/VoodooHDA) with [chris1111's convenient VoodooHDA-Tahoe installer](https://github.com/chris1111/VoodooHDA-Tahoe). This has the added benefit of fixing the loud click you hear from your speakers when playing sound for the first time after waking your SL3 from hibernation.
-
-Before installing the VoodooHDA driver, you need to disable the `AppleALC.kext` driver in your `config.plist` file under `Kernel -> Add` and reboot your computer.
-
-Then [grab the latest installer](https://github.com/jlempen/Razer-Blade-15-Advanced-2019-RZ09-0301x-OpenCore/blob/main/Tools/VoodooHDA-Tahoe.pkg) from the Tools folder in my repository, launch the installer and follow the instructions.
-
-Once you're back in macOS Tahoe after a reboot, head over to `System Settings -> Sound -> Output & Input` and select the `Output` tab, then select `Speaker (Analog)` as your sound output device.
+Once macOS Sequoia or Tahoe is up and running, you may switch back to the `ForbiddenItlwm.kext` driver by reverting the changes you made above.
 </details>
 
 <details>
